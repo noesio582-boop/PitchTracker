@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PitchTracker</title>
+  <style>
+    :root {
+      /* Light Color Scheme - PitchTracker Material 3 Expressive */
+      --primary: #1A4B9C;
+      --on-primary: #FFFFFF;
+      --primary-container: #D9E2FF;
+      --on-primary-container: #001945;
+
+      --secondary: #146C43;
+      --on-secondary: #FFFFFF;
+      --secondary-container: #A2F4C1;
+      --on-secondary-container: #002110;
+
+      --tertiary: #B3261E;
+      --on-tertiary: #FFFFFF;
+      --tertiary-container: #FFDAD6;
+      --on-tertiary-container: #410002;
+
+      --surface: #F8F9FF;
+      --surface-low: #F1F3FA;
+      --surface-container: #EBEEF6;
+      --surface-high: #E5E8F0;
+      --on-surface: #181C24;
+      --on-surface-variant: #44474F;
+      --outline: #C4C6D0;
+
+      /* Expressive Shapes */
+      --shape-xs: 8px;
+      --shape-sm: 12px;
+      --shape-md: 20px;
+      --shape-lg: 28px;
+      --shape-xl: 32px;
+    }
+
+    [data-theme="dark"] {
+      --primary: #B0C6FF;
+      --on-primary: #002D6F;
+      --primary-container: #00429C;
+      --on-primary-container: #D9E2FF;
+
+      --secondary: #86D7A6;
+      --on-secondary: #00391E;
+      --secondary-container: #00522F;
+      --on-secondary-container: #A2F4C1;
+
+      --tertiary: #FFB4AB;
+      --on-tertiary: #690005;
+      --tertiary-container: #93000A;
+      --on-tertiary-container: #FFDAD6;
+
+      --surface: #10131A;
+      --surface-low: #181C24;
+      --surface-container: #1D212B;
+      --surface-high: #272B36;
+      --on-surface: #E2E2E9;
+      --on-surface-variant: #C4C6D0;
+      --outline: #44474F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--surface);
+      color: var(--on-surface);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* App Bar */
+    header {
+      background-color: var(--surface-low);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--surface-high);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--shape-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .icon-btn {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Typography helpers */
+    .headline-small { font-size: 24px; font-weight: 700; letter-spacing: -0.2px; margin-bottom: 12px; }
+    .title-medium { font-size: 16px; font-weight: 600; letter-spacing: 0.15px; }
+    .label-large { font-size: 14px; font-weight: 600; letter-spacing: 0.1px; }
+    .muted { color: var(--on-surface-variant); font-size: 14px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface-low);
+      border-radius: var(--shape-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--surface-high);
+    }
+
+    .card-elevated {
+      background: var(--surface-container);
+      border-radius: var(--shape-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--shape-lg);
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--secondary); color: var(--on-secondary); }
+    .btn-tertiary { background: var(--tertiary); color: var(--on-tertiary); }
+    .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); }
+    .btn-tonal-sec { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .btn-tonal-ter { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--outline); }
+    .btn-full { width: 100%; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--on-surface-variant); }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--shape-sm);
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-size: 15px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Pitcher List */
+    .pitcher-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--surface-container);
+      border-radius: var(--shape-md);
+      margin-bottom: 10px;
+    }
+    .pitcher-info { display: flex; align-items: center; gap: 14px; }
+    .jersey-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--shape-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--shape-xl);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-top: 14px;
+    }
+    .stat-box {
+      background: var(--surface);
+      color: var(--on-surface);
+      padding: 10px 6px;
+      border-radius: var(--shape-md);
+    }
+    .stat-val { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .stat-lbl { font-size: 11px; font-weight: 600; color: var(--on-surface-variant); text-transform: uppercase; margin-top: 4px; }
+
+    /* Pitch Action Grid */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .action-grid .btn { padding: 16px; font-size: 15px; border-radius: var(--shape-md); }
+
+    /* Log */
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-entry {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 8px 12px;
+      background: var(--surface-container);
+      border-radius: var(--shape-xs);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface-low);
+      border-top: 1px solid var(--surface-high);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 12px;
+      z-index: 20;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 16px;
+      border-radius: var(--shape-lg);
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-pill {
+      padding: 4px 16px;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+    .nav-item.active .nav-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--on-surface-variant);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚾</div>
+      <div>
+        <h1>PitchTracker</h1>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Cambiar tema">🌓</button>
+  </header>
+
+  <main>
+    <!-- INICIO -->
+    <section id="view-home" class="view active">
+      <h2 class="headline-small">Lanzadores</h2>
+      <div class="card">
+        <div class="title-medium" style="margin-bottom: 12px;">Agregar Lanzador</div>
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" id="pName" class="form-control" placeholder="Ej. Carlos Mendoza" />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Número (#)</label>
+            <input type="number" id="pJersey" class="form-control" placeholder="24" min="0" max="99" />
+          </div>
+          <div class="form-group">
+            <label>Brazo</label>
+            <select id="pHand" class="form-control">
+              <option value="Derecho">Derecho</option>
+              <option value="Zurdo">Zurdo</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addPitcher()">+ Guardar Lanzador</button>
+      </div>
+
+      <div id="pitchersList"></div>
+
+      <div class="card" id="startGameCard" style="display:none;">
+        <div class="title-medium" style="margin-bottom: 12px;">Configurar Nuevo Juego</div>
+        <div class="form-group">
+          <label>Lanzador Seleccionado</label>
+          <select id="gPitcher" class="form-control"></select>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Rol</label>
+            <select id="gRole" class="form-control">
+              <option value="Abridor">Abridor</option>
+              <option value="Relevista">Relevista</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Entradas Totales</label>
+            <input type="number" id="gTotalInnings" class="form-control" value="7" min="1" max="15" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Entrada Inicial</label>
+            <input type="number" id="gStartInning" class="form-control" value="1" min="1" max="15" />
+          </div>
+          <div class="form-group">
+            <label>Outs Iniciales</label>
+            <input type="number" id="gInitOuts" class="form-control" value="0" min="0" max="2" />
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-full" onclick="startGame()">⚾ Iniciar Juego</button>
+      </div>
+    </section>
+
+    <!-- JUEGO -->
+    <section id="view-game" class="view">
+      <div id="noActiveGame" class="card empty-state">
+        <p style="margin-bottom: 12px;">No hay un juego activo en este momento.</p>
+        <button class="btn btn-primary" onclick="switchTab('home')">Ir a Inicio para configurar</button>
+      </div>
+
+      <div id="activeGameUI" style="display:none;">
+        <div class="scoreboard">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="title-medium" id="sbPitcherName">Lanzador</div>
+              <div class="muted" id="sbRole" style="color:inherit; opacity:0.85;">Abridor</div>
+            </div>
+            <div class="label-large" id="sbInning">Entrada 1 / 7</div>
+          </div>
+          <div class="scoreboard-grid">
+            <div class="stat-box">
+              <div class="stat-val" id="sbCount">0-0</div>
+              <div class="stat-lbl">Cuenta</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="sbOuts">0</div>
+              <div class="stat-lbl">Outs</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="sbPitches">0</div>
+              <div class="stat-lbl">Pitcheos</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="sbStrikePct">0%</div>
+              <div class="stat-lbl">Strikes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-grid">
+          <button class="btn btn-secondary" onclick="recordPitch('STRIKE')">Strike</button>
+          <button class="btn btn-tonal" onclick="recordPitch('BALL')">Bola</button>
+          <button class="btn btn-tonal-sec" onclick="recordPitch('FOUL')">Foul</button>
+          <button class="btn btn-tertiary" onclick="recordPitch('OUT')">Out en Juego</button>
+          <button class="btn btn-tonal-ter" onclick="recordPitch('HIT')">Hit</button>
+          <button class="btn btn-outline" onclick="recordPitch('RUN')">Carrera (+1)</button>
+        </div>
+
+        <div class="row-2" style="margin-bottom: 16px;">
+          <button class="btn btn-outline" onclick="undoLast()">↩ Deshacer</button>
+          <button class="btn btn-tertiary" onclick="finishGame()">🏁 Finalizar Juego</button>
+        </div>
+
+        <div class="card">
+          <div class="title-medium" style="margin-bottom: 10px;">Registro de Jugadas</div>
+          <div id="gameLogs" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+    <section id="view-stats" class="view">
+      <h2 class="headline-small">Estadísticas</h2>
+      <div id="statsContent"></div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section id="view-history" class="view">
+      <h2 class="headline-small">Historial de Juegos</h2>
+      <div id="historyList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <span class="nav-pill">🏠</span>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item" data-tab="game" onclick="switchTab('game')">
+      <span class="nav-pill">⚾</span>
+      <span>Juego</span>
+    </button>
+    <button class="nav-item" data-tab="stats" onclick="switchTab('stats')">
+      <span class="nav-pill">📊</span>
+      <span>Stats</span>
+    </button>
+    <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+      <span class="nav-pill">📜</span>
+      <span>Historial</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'pitchtracker_web_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      pitchers: [],
+      activeGame: null,
+      history: [],
+      theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+    }
+    applyTheme();
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add('active');
+      renderAll();
+    }
+
+    function addPitcher() {
+      const name = document.getElementById('pName').value.trim();
+      const jersey = parseInt(document.getElementById('pJersey').value, 10);
+      const hand = document.getElementById('pHand').value;
+      if (!name || isNaN(jersey)) return alert('Ingresa nombre y número de jersey.');
+      state.pitchers.push({ id: Date.now().toString(), name, jersey, hand });
+      document.getElementById('pName').value = '';
+      document.getElementById('pJersey').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function deletePitcher(id) {
+      state.pitchers = state.pitchers.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function startGame() {
+      const pitcherId = document.getElementById('gPitcher').value;
+      const pitcher = state.pitchers.find(p => p.id === pitcherId);
+      if (!pitcher) return;
+
+      state.activeGame = {
+        gameId: Date.now().toString(),
+        pitcher,
+        role: document.getElementById('gRole').value,
+        totalInnings: parseInt(document.getElementById('gTotalInnings').value, 10) || 7,
+        inning: parseInt(document.getElementById('gStartInning').value, 10) || 1,
+        outs: parseInt(document.getElementById('gInitOuts').value, 10) || 0,
+        balls: 0,
+        strikes: 0,
+        totalPitches: 0,
+        totalStrikes: 0,
+        totalBalls: 0,
+        k: 0,
+        bb: 0,
+        hits: 0,
+        runs: 0,
+        logs: [],
+        snapshots: [],
+        startedAt: new Date().toISOString()
+      };
+      saveState();
+      switchTab('game');
+    }
+
+    function recordPitch(type) {
+      const g = state.activeGame;
+      if (!g) return;
+      g.snapshots.push(JSON.stringify({ ...g, snapshots: [] }));
+
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      let msg = '';
+
+      if (type === 'STRIKE') {
+        g.totalPitches++; g.totalStrikes++; g.strikes++;
+        msg = 'Strike';
+        if (g.strikes >= 3) {
+          g.k++; g.outs++; g.balls = 0; g.strikes = 0;
+          msg = 'Ponche (K)';
+        }
+      } else if (type === 'BALL') {
+        g.totalPitches++; g.totalBalls++; g.balls++;
+        msg = 'Bola';
+        if (g.balls >= 4) {
+          g.bb++; g.balls = 0; g.strikes = 0;
+          msg = 'Base por Bolas (BB)';
+        }
+      } else if (type === 'FOUL') {
+        g.totalPitches++; g.totalStrikes++;
+        if (g.strikes < 2) g.strikes++;
+        msg = 'Foul';
+      } else if (type === 'OUT') {
+        g.totalPitches++; g.totalStrikes++; g.outs++; g.balls = 0; g.strikes = 0;
+        msg = 'Out en juego';
+      } else if (type === 'HIT') {
+        g.totalPitches++; g.totalStrikes++; g.hits++; g.balls = 0; g.strikes = 0;
+        msg = 'Hit permitido';
+      } else if (type === 'RUN') {
+        g.runs++;
+        msg = 'Carrera anotada';
+      }
+
+      if (g.outs >= 3) {
+        g.outs = 0;
+        g.inning++;
+        msg += ` • Cambio a Entrada ${g.inning}`;
+      }
+
+      g.logs.unshift({ time, inning: g.inning, msg });
+      saveState();
+      renderGame();
+    }
+
+    function undoLast() {
+      const g = state.activeGame;
+      if (!g || !g.snapshots.length) return;
+      const prev = JSON.parse(g.snapshots.pop());
+      prev.snapshots = g.snapshots;
+      state.activeGame = prev;
+      saveState();
+      renderGame();
+    }
+
+    function finishGame() {
+      if (!state.activeGame) return;
+      const finished = { ...state.activeGame, finishedAt: new Date().toISOString() };
+      delete finished.snapshots;
+      state.history.unshift(finished);
+      state.activeGame = null;
+      saveState();
+      switchTab('history');
+    }
+
+    function renderAll() {
+      renderHome();
+      renderGame();
+      renderStats();
+      renderHistory();
+    }
+
+    function renderHome() {
+      const list = document.getElementById('pitchersList');
+      const select = document.getElementById('gPitcher');
+      const startCard = document.getElementById('startGameCard');
+
+      if (!state.pitchers.length) {
+        list.innerHTML = '<div class="card empty-state">Aún no hay lanzadores registrados.</div>';
+        startCard.style.display = 'none';
+        return;
+      }
+
+      startCard.style.display = 'block';
+      list.innerHTML = state.pitchers.map(p => `
+        <div class="pitcher-item">
+          <div class="pitcher-info">
+            <div class="jersey-badge">#${p.jersey}</div>
+            <div>
+              <div class="title-medium">${p.name}</div>
+              <div class="muted">${p.hand}</div>
+            </div>
+          </div>
+          <button class="icon-btn" onclick="deletePitcher('${p.id}')" title="Eliminar">🗑️</button>
+        </div>
+      `).join('');
+
+      select.innerHTML = state.pitchers.map(p => `<option value="${p.id}">#${p.jersey} ${p.name} (${p.hand})</option>`).join('');
+    }
+
+    function renderGame() {
+      const g = state.activeGame;
+      document.getElementById('noActiveGame').style.display = g ? 'none' : 'block';
+      document.getElementById('activeGameUI').style.display = g ? 'block' : 'none';
+      if (!g) return;
+
+      document.getElementById('sbPitcherName').textContent = `#${g.pitcher.jersey} ${g.pitcher.name}`;
+      document.getElementById('sbRole').textContent = `${g.role} • ${g.pitcher.hand}`;
+      document.getElementById('sbInning').textContent = `Entrada ${g.inning} / ${g.totalInnings}`;
+      document.getElementById('sbCount').textContent = `${g.balls}-${g.strikes}`;
+      document.getElementById('sbOuts').textContent = g.outs;
+      document.getElementById('sbPitches').textContent = g.totalPitches;
+      const pct = g.totalPitches ? Math.round((g.totalStrikes / g.totalPitches) * 100) : 0;
+      document.getElementById('sbStrikePct').textContent = `${pct}%`;
+
+      document.getElementById('gameLogs').innerHTML = g.logs.length
+        ? g.logs.map(l => `<div class="log-entry"><span><strong>E${l.inning}</strong> ${l.msg}</span><span class="muted">${l.time}</span></div>`).join('')
+        : '<div class="muted">Sin jugadas registradas aún.</div>';
+    }
+
+    function renderStats() {
+      const container = document.getElementById('statsContent');
+      const allGames = [...(state.activeGame ? [state.activeGame] : []), ...state.history];
+      if (!allGames.length) {
+        container.innerHTML = '<div class="card empty-state">Inicia o finaliza un juego para ver estadísticas.</div>';
+        return;
+      }
+
+      const totals = allGames.reduce((acc, g) => {
+        acc.pitches += g.totalPitches;
+        acc.strikes += g.totalStrikes;
+        acc.k += g.k;
+        acc.bb += g.bb;
+        acc.hits += g.hits;
+        acc.runs += g.runs;
+        return acc;
+      }, { pitches: 0, strikes: 0, k: 0, bb: 0, hits: 0, runs: 0 });
+
+      const pct = totals.pitches ? Math.round((totals.strikes / totals.pitches) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="card-elevated">
+          <div class="title-medium" style="margin-bottom:12px;">Resumen Global (${allGames.length} juegos)</div>
+          <div class="scoreboard-grid">
+            <div class="stat-box"><div class="stat-val">${totals.pitches}</div><div class="stat-lbl">Pitcheos</div></div>
+            <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">Strikes</div></div>
+            <div class="stat-box"><div class="stat-val">${totals.k}</div><div class="stat-lbl">Ponches (K)</div></div>
+            <div class="stat-box"><div class="stat-val">${totals.bb}</div><div class="stat-lbl">Boletos (BB)</div></div>
+          </div>
+          <div class="scoreboard-grid" style="grid-template-columns: repeat(2, 1fr); margin-top:8px;">
+            <div class="stat-box"><div class="stat-val">${totals.hits}</div><div class="stat-lbl">Hits</div></div>
+            <div class="stat-box"><div class="stat-val">${totals.runs}</div><div class="stat-lbl">Carreras</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (!state.history.length) {
+        list.innerHTML = '<div class="card empty-state">No hay juegos finalizados en el historial.</div>';
+        return;
+      }
+      list.innerHTML = state.history.map(g => {
+        const pct = g.totalPitches ? Math.round((g.totalStrikes / g.totalPitches) * 100) : 0;
+        const date = new Date(g.finishedAt).toLocaleDateString();
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <strong>#${g.pitcher.jersey} ${g.pitcher.name}</strong>
+              <span class="muted">${date}</span>
+            </div>
+            <div class="muted" style="margin-bottom:8px;">${g.role} • ${g.totalPitches} pitcheos (${pct}% strikes)</div>
+            <div style="display:flex; gap:12px; font-size:13px; font-weight:600;">
+              <span>K: ${g.k}</span>
+              <span>BB: ${g.bb}</span>
+              <span>H: ${g.hits}</span>
+              <span>R: ${g.runs}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
